@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Preparation Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+
+        .search-section {
+            padding: 25px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 45px 14px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border: 2px solid #dee2e6;
+            background: white;
+            color: #495057;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .content {
+            padding: 30px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .topic-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .topic-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .topic-item a {
+            color: #212529;
+            text-decoration: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .topic-item a:hover {
+            color: #667eea;
+        }
+
+        .arrow {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
+
+        .results-count {
+            padding: 0 30px 10px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Engineering Preparation Notes</h1>
+            <p>Search and explore preparation topics across Civil, Electrical & Mechanical Engineering</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for topics... (e.g., concrete, motor, lathe)">
+                <span class="search-icon">🔍</span>
+            </div>
+            <div class="tabs">
+                <button class="tab active" onclick="filterCategory('all')">All Topics</button>
+                <button class="tab" onclick="filterCategory('civil')">Civil Engineering</button>
+                <button class="tab" onclick="filterCategory('electrical')">Electrical Engineering</button>
+                <button class="tab" onclick="filterCategory('mechanical')">Mechanical Engineering</button>
+            </div>
+        </div>
+
+        <div class="results-count" id="resultsCount"></div>
+        <div class="content" id="content"></div>
+    </div>
+
+    <script>
+        const data = {
+            civil: [
+                { title: "Concrete Slump Test", url: "https://testbook.com/civil-engineering/concrete-slump-test" },
+                { title: "Retaining Wall - Meaning, Design and Types", url: "https://testbook.com/civil-engineering/retaining-wall-meaning-design-and-types" },
+                { title: "Compass Surveying - Definition, Types and Principles", url: "https://testbook.com/civil-engineering/compass-surveying-definition-types-and-principles" },
+                { title: "Lintel - Meaning, Construction and Types", url: "https://testbook.com/civil-engineering/lintel-meaning-construction-and-types" },
+                { title: "Types of Irrigation", url: "https://testbook.com/civil-engineering/types-of-irrigation" },
+                { title: "Boundary Wall", url: "https://testbook.com/civil-engineering/boundary-wall" },
+                { title: "Septic Tank - Diagram & Types", url: "https://testbook.com/civil-engineering/septic-tank-diagram-types" },
+                { title: "Modern Surveying Instruments - List and Uses", url: "https://testbook.com/civil-engineering/modern-surveying-instruments-list-and-uses" },
+                { title: "Water Logging", url: "https://testbook.com/civil-engineering/water-logging" },
+                { title: "Types of Pile Foundation", url: "https://testbook.com/civil-engineering/types-of-pile-foundation" },
+                { title: "Bar Bending Schedule for Beams", url: "https://testbook.com/civil-engineering/bar-bending-schedule-for-beams" },
+                { title: "Ready Mixed Concrete", url: "https://testbook.com/civil-engineering/ready-mixed-concrete" },
+                { title: "Types of Beam", url: "https://testbook.com/civil-engineering/types-of-beam" },
+                { title: "Types of Scales in Surveying", url: "https://testbook.com/civil-engineering/types-of-scales-in-surveying" },
+                { title: "Green Belt Land", url: "https://testbook.com/civil-engineering/green-belt-land" },
+                { title: "Types of Prestressing Methods", url: "https://testbook.com/civil-engineering/types-of-prestressing-methods" },
+                { title: "Sanitary Landfill - Meaning, Diagram and Process", url: "https://testbook.com/civil-engineering/sanitary-landfill-meaning-diagram-and-process" },
+                { title: "Difference Between Shear Stress and Shear Strain", url: "https://testbook.com/civil-engineering/difference-between-shear-stress-and-shear-strain" },
+                { title: "Cement Tests", url: "https://testbook.com/civil-engineering/cement-tests" },
+                { title: "Spillways - Definition, Properties and Types", url: "https://testbook.com/civil-engineering/spillways-definition-properties-and-types" },
+                { title: "Types of Vibratory Rollers", url: "https://testbook.com/civil-engineering/types-of-vibratory-rollers" },
+                { title: "Workability of Concrete", url: "https://testbook.com/civil-engineering/workability-of-concrete" },
+                { title: "Types of Bridges", url: "https://testbook.com/civil-engineering/types-of-bridges" },
+                { title: "Admixtures - Meaning and Types", url: "https://testbook.com/civil-engineering/admixtures-meaning-and-types" },
+                { title: "CBR Test - Procedure, Apparatus and Formula", url: "https://testbook.com/civil-engineering/cbr-test-procedure-apparatus-and-formula" },
+                { title: "Compressive Strength of Concrete", url: "https://testbook.com/civil-engineering/compressive-strength-of-concrete" },
+                { title: "Ferrocement", url: "https://testbook.com/civil-engineering/ferrocement" },
+                { title: "Arch Bridges - Definition, Diagram and Types", url: "https://testbook.com/civil-engineering/arch-bridges-definition-diagram-and-types" },
+                { title: "Soil Compaction - Definition & Methods", url: "https://testbook.com/civil-engineering/soil-compaction-definition-methods" },
+                { title: "Theodolite Traversing - Definition, Types, Methods and Principles", url: "https://testbook.com/civil-engineering/theodolite-traversing-definition-types-methods-and-principles" },
+                { title: "Filters for Water Treatment Plants", url: "https://testbook.com/civil-engineering/filters-for-water-treatment-plants" },
+                { title: "Brickwork", url: "https://testbook.com/civil-engineering/brickwork" },
+                { title: "Types of Concrete", url: "https://testbook.com/civil-engineering/types-of-concrete" },
+                { title: "Types of Column in Construction", url: "https://testbook.com/civil-engineering/types-of-column-in-construction" },
+                { title: "Laminar and Turbulent Flow - Definition", url: "https://testbook.com/civil-engineering/laminar-and-turbulent-flow-definition" },
+                { title: "Traffic Signs in India", url: "https://testbook.com/civil-engineering/traffic-signs-in-india" },
+                { title: "Sheet Pile Walls - Types", url: "https://testbook.com/civil-engineering/sheet-pile-walls-types" },
+                { title: "Types of Pavement", url: "https://testbook.com/civil-engineering/types-of-pavement" },
+                { title: "Honeycomb in Concrete", url: "https://testbook.com/civil-engineering/honeycomb-in-concrete" },
+                { title: "Wet Mix Macadam - Definition, Proportion and Specification", url: "https://testbook.com/civil-engineering/wet-mix-macadam-definition-proportion-and-specification" },
+                { title: "Dams - Structure and Function", url: "https://testbook.com/civil-engineering/dams-structure-and-function" },
+                { title: "Pile Cap - Definition, Construction and Design", url: "https://testbook.com/civil-engineering/pile-cap-definition-construction-and-design" },
+                { title: "Methods of Contouring", url: "https://testbook.com/civil-engineering/methods-of-contouring" },
+                { title: "Shotcrete", url: "https://testbook.com/civil-engineering/shotcrete" },
+                { title: "Superstructure in Building Construction", url: "https://testbook.com/civil-engineering/superstructure-in-building-construction" },
+                { title: "Cavity Wall", url: "https://testbook.com/civil-engineering/cavity-wall" },
+                { title: "Types of Survey", url: "https://testbook.com/civil-engineering/types-of-survey" },
+                { title: "Portland Cement", url: "https://testbook.com/civil-engineering/portland-cement" },
+                { title: "Road Kerb", url: "https://testbook.com/civil-engineering/road-kerb" }
+            ],
+            electrical: [
+                { title: "Earth Leakage Circuit Breaker", url: "https://testbook.com/electrical-engineering/earth-leakage-circuit-breaker" },
+                { title: "GTO Thyristor", url: "https://testbook.com/electrical-engineering/gto-thyristor" },
+                { title: "TRIAC", url: "https://testbook.com/electrical-engineering/triac" },
+                { title: "Combinational Logic Circuits", url: "https://testbook.com/electrical-engineering/combinational-logic-circuits" },
+                { title: "Power Amplifier - Definition, Types and Uses", url: "https://testbook.com/electrical-engineering/power-amplifier-definition-types-and-uses" },
+                { title: "Transmission Line Model", url: "https://testbook.com/electrical-engineering/transmission-line-model" },
+                { title: "Sequential Circuit", url: "https://testbook.com/electrical-engineering/sequential-circuit" },
+                { title: "Wind Power Plant and Its Working", url: "https://testbook.com/electrical-engineering/wind-power-plant-and-its-working" },
+                { title: "SC Test and OC Test of Transformer", url: "https://testbook.com/electrical-engineering/sc-test-and-oc-test-of-transformer" },
+                { title: "Servo Motor", url: "https://testbook.com/electrical-engineering/servo-motor" },
+                { title: "Speed Control Methods of DC Motor", url: "https://testbook.com/electrical-engineering/speed-control-methods-of-dc-motor" },
+                { title: "Starting Methods of DC Motor", url: "https://testbook.com/electrical-engineering/starting-methods-of-dc-motor" },
+                { title: "Capacitive Transducers", url: "https://testbook.com/electrical-engineering/capacitive-transducers" },
+                { title: "Resistance Welding - Process, Types and Applications", url: "https://testbook.com/electrical-engineering/resistance-welding-process-types-and-applications" },
+                { title: "Load Factor, Diversity Factor and Capacity Factors", url: "https://testbook.com/electrical-engineering/load-factor-diversity-factor-and-capacity-factors" },
+                { title: "Measurement of Power and Energy", url: "https://testbook.com/electrical-engineering/measurement-of-power-and-energy" },
+                { title: "What is Microprocessor", url: "https://testbook.com/electrical-engineering/what-is-microprocessor" },
+                { title: "Signals and Systems", url: "https://testbook.com/electrical-engineering/signals-and-systems" },
+                { title: "Transfer Function in Control System", url: "https://testbook.com/electrical-engineering/transfer-function-in-control-system" },
+                { title: "Solid State Relay", url: "https://testbook.com/electrical-engineering/solid-state-relay" },
+                { title: "EMF Equation of Transformer", url: "https://testbook.com/electrical-engineering/emf-equation-of-transformer" },
+                { title: "Signal Flow Graph", url: "https://testbook.com/electrical-engineering/signal-flow-graph" },
+                { title: "Buchholz Relay", url: "https://testbook.com/electrical-engineering/buchholz-relay" },
+                { title: "Different Kinds of Magnetic Materials", url: "https://testbook.com/electrical-engineering/different-kinds-of-magnetic-materials" },
+                { title: "Power Electronics", url: "https://testbook.com/electrical-engineering/power-electronics" },
+                { title: "Open Loop Control System", url: "https://testbook.com/electrical-engineering/open-loop-control-system" },
+                { title: "What is Flip Flop in Digital Electronics", url: "https://testbook.com/electrical-engineering/what-is-flip-flop-in-digital-electronics" },
+                { title: "Power Electronics Notes", url: "https://testbook.com/electrical-engineering/power-electronics-notes" },
+                { title: "Steady State Error", url: "https://testbook.com/electrical-engineering/steady-state-error" },
+                { title: "Reactive Power", url: "https://testbook.com/electrical-engineering/reactive-power" },
+                { title: "Power Supply", url: "https://testbook.com/electrical-engineering/power-supply" },
+                { title: "Control System", url: "https://testbook.com/electrical-engineering/control-system" },
+                { title: "State Space Model", url: "https://testbook.com/electrical-engineering/state-space-model" },
+                { title: "Electrical Power Distribution System", url: "https://testbook.com/electrical-engineering/electrical-power-distribution-system" },
+                { title: "Thermistor", url: "https://testbook.com/electrical-engineering/thermistor" },
+                { title: "Routh Hurwitz Criterion", url: "https://testbook.com/electrical-engineering/routh-hurwitz-criterion" },
+                { title: "Dielectric Loss", url: "https://testbook.com/electrical-engineering/dielectric-loss" },
+                { title: "Network Theory", url: "https://testbook.com/electrical-engineering/network-theory" },
+                { title: "Wiring Installation for Domestic Lighting", url: "https://testbook.com/electrical-engineering/wiring-installation-for-domestic-lighting" },
+                { title: "Stability Analysis in Control System", url: "https://testbook.com/electrical-engineering/stability-analysis-in-control-system" },
+                { title: "Electrical Machines", url: "https://testbook.com/electrical-engineering/electrical-machines" },
+                { title: "Electronically Commutated Motor", url: "https://testbook.com/electrical-engineering/electronically-commutated-motor" },
+                { title: "Material Science", url: "https://testbook.com/electrical-engineering/material-science" },
+                { title: "Power System Analysis", url: "https://testbook.com/electrical-engineering/power-system-analysis" },
+                { title: "What is Load in Electrical", url: "https://testbook.com/electrical-engineering/what-is-load-in-electrical" },
+                { title: "Electrical Estimation and Costing", url: "https://testbook.com/electrical-engineering/electrical-estimation-and-costing" },
+                { title: "Discrete Time Signal", url: "https://testbook.com/electrical-engineering/discrete-time-signal" },
+                { title: "Boolean Functions", url: "https://testbook.com/electrical-engineering/boolean-functions" },
+                { title: "Types of HVDC Transmission System", url: "https://testbook.com/electrical-engineering/types-of-hvdc-transmission-system" },
+                { title: "Capacitance and Various Factors Affecting It", url: "https://testbook.com/electrical-engineering/capacitance-and-various-factors-affecting-it" },
+                { title: "Discrete Fourier Transform", url: "https://testbook.com/electrical-engineering/discrete-fourier-transform" },
+                { title: "Measurement of Frequency and Phase Angle", url: "https://testbook.com/electrical-engineering/measurement-of-frequency-and-phase-angle" },
+                { title: "Basic Logic Gates", url: "https://testbook.com/electrical-engineering/basic-logic-gates" },
+                { title: "Proportional Controller", url: "https://testbook.com/electrical-engineering/proportional-controller" },
+                { title: "Nyquist Plot", url: "https://testbook.com/electrical-engineering/nyquist-plot" },
+                { title: "Linear Time Invariant System", url: "https://testbook.com/electrical-engineering/inear-time-invariant-system" },
+                { title: "Z-Transformation in Signal and System", url: "https://testbook.com/electrical-engineering/z-transformation-in-signal-and-system" },
+                { title: "Piezoelectric Transducer", url: "https://testbook.com/electrical-engineering/piezoelectric-transducer" },
+                { title: "Types of Power Plants", url: "https://testbook.com/electrical-engineering/types-of-power-plants" },
+                { title: "Thermocouple", url: "https://testbook.com/electrical-engineering/thermocouple" },
+                { title: "Concept of Energy and Its Units", url: "https://testbook.com/electrical-engineering/concept-of-energy-and-its-units" }
+            ],
+            mechanical: [
+                { title: "Inverter vs Generator", url: "https://testbook.com/mechanical-engineering/inverter-vs-generator" },
+                { title: "Lathe Machine - Diagram, Parts and Types", url: "https://testbook.com/mechanical-engineering/lathe-machine-diagram-parts-and-types" },
+                { title: "Centrifugal Pumps - Definition and Types", url: "https://testbook.com/mechanical-engineering/centrifugal-pumps-definition-and-types" },
+                { title: "Milling Machine - Diagram, Parts and Types", url: "https://testbook.com/mechanical-engineering/milling-machine-diagram-parts-and-types" },
+                { title: "Flywheel - Definition, Diagram and Applications", url: "https://testbook.com/mechanical-engineering/flywheel-definition-diagram-and-applications" },
+                { title: "Honing Process - Steps and Types", url: "https://testbook.com/mechanical-engineering/honing-process-steps-and-types" },
+                { title: "Bearings", url: "https://testbook.com/mechanical-engineering/bearings" },
+                { title: "What is a Crankshaft", url: "https://testbook.com/mechanical-engineering/what-is-a-crankshaft" },
+                { title: "Iron-Iron Carbide Phase Diagram", url: "https://testbook.com/mechanical-engineering/iron-iron-carbide-phase-diagram" },
+                { title: "Extrusion Process and Types", url: "https://testbook.com/mechanical-engineering/extrusion-process-and-types" },
+                { title: "What is CVT Transmission", url: "https://testbook.com/mechanical-engineering/what-is-cvt-transmission" },
+                { title: "Hydraulic Brake System", url: "https://testbook.com/mechanical-engineering/hydraulic-brake-system" },
+                { title: "What is a Turbocharger", url: "https://testbook.com/mechanical-engineering/what-is-a-turbocharger" },
+                { title: "Alloy Steel - Definition, Composition, Types and Uses", url: "https://testbook.com/mechanical-engineering/alloy-steel-definition-composition-types-and-uses" },
+                { title: "What is a Disc Brake", url: "https://testbook.com/mechanical-engineering/what-is-a-disc-brake" },
+                { title: "Rack and Pinion Steering System", url: "https://testbook.com/mechanical-engineering/rack-and-pinion-steering-system" },
+                { title: "Rankine Cycle - Process, Diagram and Applications", url: "https://testbook.com/mechanical-engineering/rankine-cycle-process-diagram-and-applications" },
+                { title: "Mild Steel - Definition, Properties and Types", url: "https://testbook.com/mechanical-engineering/mild-steel-definition-properties-and-types" },
+                { title: "What is a Camshaft", url: "https://testbook.com/mechanical-engineering/what-is-a-camshaft" },
+                { title: "Anti-Lock Braking System", url: "https://testbook.com/mechanical-engineering/anti-lock-braking-system" },
+                { title: "Dial Gauge - Definition, Types and Application", url: "https://testbook.com/mechanical-engineering/dial-gauge-definition-types-and-application" },
+                { title: "Spur Gear - Definition and Working", url: "https://testbook.com/mechanical-engineering/spur-gear-definition-and-working" },
+                { title: "Helical Gear - Definition, Types and Application", url: "https://testbook.com/mechanical-engineering/helical-gear-definition-types-and-application" },
+                { title: "Otto Cycle - Process & Diagram", url: "https://testbook.com/mechanical-engineering/otto-cycle-process-diagram" },
+                { title: "Keys and Coupling - Definition and Design", url: "https://testbook.com/mechanical-engineering/keys-and-coupling-definition-and-design" },
+                { title: "Superchargers - Definition, Working and Types", url: "https://testbook.com/mechanical-engineering/superchargers-definition-working-and-types" },
+                { title: "Ultrasonic Machining", url: "https://testbook.com/mechanical-engineering/ultrasonic-machining" },
+                { title: "Welding Defects - Types and Causes", url: "https://testbook.com/mechanical-engineering/welding-defects-types-and-causes" },
+                { title: "Newtonian Fluids", url: "https://testbook.com/mechanical-engineering/newtonian-fluids" },
+                { title: "Annealing - Definition, Process and Types", url: "https://testbook.com/mechanical-engineering/annealing-definition-process-and-types" },
+                { title: "Air Compressor - Types and Parts", url: "https://testbook.com/mechanical-engineering/air-compressor-types-and-parts" },
+                { title: "Factor of Safety", url: "https://testbook.com/mechanical-engineering/factor-of-safety" },
+                { title: "Types of Steel", url: "https://testbook.com/mechanical-engineering/types-of-steel" },
+                { title: "Cutting Tools - Definition, Properties and Types", url: "https://testbook.com/mechanical-engineering/cutting-tools-definition-properties-and-types" },
+                { title: "Radial Drilling Machine", url: "https://testbook.com/mechanical-engineering/radial-drilling-machine" },
+                { title: "Torque Converter - Definition, Diagram and Applications", url: "https://testbook.com/mechanical-engineering/torque-converter-definition-diagram-and-applications" },
+                { title: "Types of Chassis", url: "https://testbook.com/mechanical-engineering/types-of-chassis" },
+                { title: "Shear Force and Bending Moment", url: "https://testbook.com/mechanical-engineering/shear-force-and-bending-moment" },
+                { title: "Types of File Tools", url: "https://testbook.com/mechanical-engineering/types-of-file-tools" },
+                { title: "Air Suspension System", url: "https://testbook.com/mechanical-engineering/air-suspension-system" },
+                { title: "Impulse Turbine", url: "https://testbook.com/mechanical-engineering/impulse-turbine" },
+                { title: "Lapping Process - Steps and Types", url: "https://testbook.com/mechanical-engineering/lapping-process-steps-and-types" },
+                { title: "Gas Turbine", url: "https://testbook.com/mechanical-engineering/gas-turbine" },
+                { title: "Drum Brakes vs Disc Brakes", url: "https://testbook.com/mechanical-engineering/drum-brakes-vs-disc-brakes" },
+                { title: "Electrical Discharge Machining", url: "https://testbook.com/mechanical-engineering/electrical-discharge-machining" },
+                { title: "Classification of Boilers - Properties and Types", url: "https://testbook.com/mechanical-engineering/classification-of-boilers-properties-and-types" },
+                { title: "Milling Operations", url: "https://testbook.com/mechanical-engineering/milling-operations" },
+                { title: "Orifice Meter - Formula, Diagram and Working Principle", url: "https://testbook.com/mechanical-engineering/orifice-meter-formula-diagram-and-working-principle" },
+                { title: "IC Engine - Full Form, Diagram and Classification", url: "https://testbook.com/mechanical-engineering/ic-engine-full-form-diagram-and-classification" },
+                { title: "Lathe Machine Operations and Applications", url: "https://testbook.com/mechanical-engineering/lathe-machine-operations-and-applications" },
+                { title: "Non-Newtonian Fluid - Definition and Types", url: "https://testbook.com/mechanical-engineering/non-newtonian-fluid-definition-and-types" },
+                { title: "Prandtl Number", url: "https://testbook.com/mechanical-engineering/prandtl-number" },
+                { title: "Types of Micrometers", url: "https://testbook.com/mechanical-engineering/types-of-micrometers" },
+                { title: "Master Cylinder", url: "https://testbook.com/mechanical-engineering/master-cylinder" },
+                { title: "Engine Firing Order", url: "https://testbook.com/mechanical-engineering/engine-firing-order" },
+                { title: "Torsion of Circular Shafts", url: "https://testbook.com/mechanical-engineering/torsion-of-circular-shafts" },
+                { title: "Exhaust Gas Recirculation", url: "https://testbook.com/mechanical-engineering/exhaust-gas-recirculation" },
+                { title: "Cylindrical Grinding Machine - Definition, Types and Application", url: "https://testbook.com/mechanical-engineering/cylindrical-grinding-machine-definition-types-and-application" },
+                { title: "Boiler Fittings and Accessories", url: "https://testbook.com/mechanical-engineering/boiler-fittings-and-accessories" },
+                { title: "Drilling Machine - Parts and Diagram", url: "https://testbook.com/mechanical-engineering/drilling-machine-parts-and-diagram" },
+                { title: "Braking System", url: "https://testbook.com/mechanical-engineering/braking-system" }
+            ]
+        };
+
+        let currentCategory = 'all';
+        let searchTerm = '';
+
+        function getAllTopics() {
+            const allTopics = [];
+            for (let category in data) {
+                data[category].forEach(topic => {
+                    allTopics.push({
+                        ...topic,
+                        category: category
+                    });
+                });
+            }
+            return allTopics;
+        }
+
+        function filterTopics() {
+            let topics = currentCategory === 'all' ? getAllTopics() : 
+                data[currentCategory].map(t => ({...t, category: currentCategory}));
+            
+            if (searchTerm) {
+                topics = topics.filter(topic => 
+                    topic.title.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+            
+            return topics;
+        }
+
+        function renderTopics() {
+            const topics = filterTopics();
+            const content = document.getElementById('content');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            resultsCount.textContent = topics.length + ' topic' + (topics.length !== 1 ? 's' : '') + ' found';
+            
+            if (topics.length === 0) {
+                content.innerHTML = '<div class="no-results"><h3>😔 No topics found</h3><p>Try searching with different keywords or explore other categories</p></div>';
+                return;
+            }
+            
+            let html = '';
+            for (let i = 0; i < topics.length; i++) {
+                const topic = topics[i];
+                html += '<div class="topic-item">';
+                html += '<a href="' + topic.url + '" target="_blank">';
+                html += '<span>' + topic.title + '<span class="category-badge">' + topic.category + '</span></span>';
+                html += '<span class="arrow">→</span>';
+                html += '</a>';
+                html += '</div>';
+            }
+            content.innerHTML = html;
+        }
+
+        function filterCategory(category) {
+            currentCategory = category;
+            searchTerm = '';
+            document.getElementById('searchInput').value = '';
+            
+            // Update active tab
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            renderTopics();
+        }
+
+        function handleSearch() {
+            searchTerm = document.getElementById('searchInput').value;
+            renderTopics();
+        }
+
+        // Initialize
+        window.onload = function() {
+            document.getElementById('searchInput').oninput = handleSearch;
+            renderTopics();
+        };
+    </script>
+</body>
+</html>
